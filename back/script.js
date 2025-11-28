@@ -11,14 +11,14 @@ app.use(cors())
 
 app.post("/translate", async (req, res)=>{
     const {words, file_names} = req.body
-    // console.log(toTranslate);
-    // console.log("received in the back", words.length);
+
     
     try{
-        insertIntoDb(words, file_names)
+        const nbr_of_inserts = await insertIntoDb(words, file_names)
         
         
-        res.send({data : `translated text ${parseInt(Math.random()*10)}`})   
+        // res.send( {data : "hi"})   
+        res.send( {loaded :words.length, nbr_of_inserts })   
 
     }catch(error){
         console.log(error);
@@ -27,6 +27,8 @@ app.post("/translate", async (req, res)=>{
     
 })
 
+
+// async function getAllWords()
 
 
 async function insertIntoDb(words, file_names){
@@ -37,35 +39,25 @@ async function insertIntoDb(words, file_names){
         database:"langApp2"
     })
 
-    // console.log(_2d_arr.length);
     
     try{
         const sql = `INSERT INTO list (title) values (?)`;
-    
-        const [listInsertionResult] = await pool.execute(sql, [file_names])
-
-        const {insertId} = listInsertionResult;
+        const [{insertId}] = await pool.execute(sql, [file_names])
 
         const _2d_arr = words.map(word => [word, " ", 7, insertId])
-
 
         await pool.query(
             "INSERT IGNORE INTO words (word, translated, counter, list_id) VALUES ?",
             [_2d_arr]
         );
 
-
-        const [words_result] = await pool.query("SELECT * FROM words");
-        const db_words = words_result.map(obj => obj.word)
-        console.log(words_result);
-        // let str = ""
-        // for(let w of words){
-        //     if(!db_words.includes(w)){
-        //         str += `,"${w}"`;   
-        //     }
-        // }
-        // console.log(str);
+        const [[{nbr}]] = await pool.execute("SELECT Count(*) as nbr FROM words WHERE list_id = ?", [insertId]);
         
+        // res.send( {
+        //     loaded: words.length,
+        //     inserted: nbr
+        // })
+        return  nbr
 
     }catch(err){
         console.log(err);

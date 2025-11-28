@@ -77,3 +77,19 @@ body{
     background: rgba(255, 255, 255, 0.2); */
     filter: blur(7px);
 }
+
+.temp_message{
+    position: absolute;
+    top: 0;
+    height: 0;
+    background-color: bisque;
+    transition: height .4s ease;
+}
+
+
+.temp_message.show{
+    height: 25px;
+}
+
+
+

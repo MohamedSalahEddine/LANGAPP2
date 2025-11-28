@@ -4,9 +4,7 @@ const word = document.querySelector("#word")
 const translated = document.querySelector(".translated")
 const input = document.querySelector("input")
 
-input.addEventListener("change", async function(){
-    let distinct_words = []
-    const {files} = this
+async function extractDistinctWords(files) {
     const promises = [...files].map(file => {
         return new Promise(resolve => {
             const reader = new FileReader()
@@ -17,34 +15,59 @@ input.addEventListener("change", async function(){
         })
     })
     const all_words =  (await Promise.all(promises)).flat()
-    distinct_words = [...new Set(all_words)];
-    
-    pool.innerHTML = `loaded: ${distinct_words.length} words`
-    console.log(files[0]);
-    const file_names = [...files].map(file => file.name).join("--<br>\n")
-    console.log("sent from front ", distinct_words.length);
-    
-    sendToInsertionCenter(distinct_words, file_names)
+    return [...new Set(all_words)];
+  
+}
+
+
+input.addEventListener("change", async function(e){ 
+    try{
+        const {files} = this
+        const file_names = [...files].map(file => file.name).join("--<br>\n")
+        const extractedDiscWords = await extractDistinctWords(files)
+        sendToInsertionCenter(extractedDiscWords, file_names)
+        this.value = null
+    }catch(err){
+        console.log(err);
+    }
 })
 
 
 
 
 async function sendToInsertionCenter(words, file_names){
+    try{
+        const res = await fetch("http://localhost:3000/translate", {
+            method:"POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body : JSON.stringify({  words, file_names })
+        })
+    
+        const {loaded, nbr_of_inserts} = await res.json()
+        displayTempMessage(`loaded ${loaded} Words, inserted ${nbr_of_inserts} words`)
 
-    const res = await fetch("http://localhost:3000/translate", {
-        method:"POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body : JSON.stringify({  words, file_names })
-    })
-
-    const {data} = await res.json()
-    translated.textContent = data
+    }catch(err){
+        console.log(err);
+    }
 
 }
 
+let timeoutId
+
+function displayTempMessage(msg){
+    const the_div = document.querySelector(".temp_message")
+    the_div.classList.add("show")
+    the_div.textContent = msg
+    clearTimeout(timeoutId)
+    timeoutId = setTimeout(()=>{
+        the_div.textContent = ""
+        the_div.classList.remove("show")
+
+    }, 8000)
+
+}
 
 
 function cleanStr(str){
