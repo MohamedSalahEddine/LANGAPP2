@@ -1,5 +1,5 @@
 import {translate} from "@vitalets/google-translate-api"
-import mysql from "mysql2/promise"
+import {pool} from "./db.js"
 import express from "express"
 import cors from "cors";
 
@@ -11,33 +11,29 @@ app.use(cors())
 
 app.post("/translate", async (req, res)=>{
     const {words, file_names} = req.body
-
-    
     try{
         const nbr_of_inserts = await insertIntoDb(words, file_names)
-        
-        
-        // res.send( {data : "hi"})   
         res.send( {loaded :words.length, nbr_of_inserts })   
-
     }catch(error){
         console.log(error);
-        
     }
-    
 })
 
+
+app.get("/getAllWords", async (req, res)=>{
+    try{
+        
+    }catch(err){
+        console.log(err);
+        
+    }
+})
 
 // async function getAllWords()
 
 
 async function insertIntoDb(words, file_names){
-    const pool = mysql.createPool({
-        host:"localhost",
-        user:"root",
-        password: "",
-        database:"langApp2"
-    })
+    
 
     
     try{
