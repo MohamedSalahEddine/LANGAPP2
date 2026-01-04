@@ -2,7 +2,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    border: 1px solid green;
+    /* border: 1px solid green; */
 }
 
 body{
@@ -18,7 +18,7 @@ body{
 .container{
     /* display: none; */
     display: flex;
-    width: 30%;
+    min-width: 40%;
     height: 50%;
     /* border: 1px solid red; */
     border-radius: 20px;
@@ -56,10 +56,10 @@ body{
 
 }
 
-#idk{
+#ik{
     top: -20px;
 }
-#ik{
+#idk{
     left: -100px;
 }
 #learning{

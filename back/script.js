@@ -4,6 +4,10 @@ import express from "express"
 import cors from "cors";
 
 
+// const res = await translate("espejo")
+// console.log(res.text);
+
+
 const app = express()
 
 app.use(express.json())
@@ -22,6 +26,10 @@ app.post("/translate", async (req, res)=>{
 
 app.get("/getAllWords", async (req, res)=>{
     try{
+        const [resAllWords] =  await pool.query(`SELECT * FROM words`)
+        // const [resAllWords] =  await pool.query(`SELECT id as i, word as w, translated as t, counter as c, lastDecrement as ld, list_id as l_i FROM words`)
+        console.log(resAllWords.length+ " words retreived");
+        res.send({wordsFromDB : resAllWords})
         
     }catch(err){
         console.log(err);
@@ -33,14 +41,11 @@ app.get("/getAllWords", async (req, res)=>{
 
 
 async function insertIntoDb(words, file_names){
-    
-
-    
     try{
         const sql = `INSERT INTO list (title) values (?)`;
         const [{insertId}] = await pool.execute(sql, [file_names])
 
-        const _2d_arr = words.map(word => [word, " ", 7, insertId])
+        const _2d_arr = words.map(word => [word, word.substring(0, word.length > 1 ? word.length-1 : 1), 7, insertId])
 
         await pool.query(
             "INSERT IGNORE INTO words (word, translated, counter, list_id) VALUES ?",
@@ -48,11 +53,6 @@ async function insertIntoDb(words, file_names){
         );
 
         const [[{nbr}]] = await pool.execute("SELECT Count(*) as nbr FROM words WHERE list_id = ?", [insertId]);
-        
-        // res.send( {
-        //     loaded: words.length,
-        //     inserted: nbr
-        // })
         return  nbr
 
     }catch(err){

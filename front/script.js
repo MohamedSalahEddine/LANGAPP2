@@ -1,8 +1,52 @@
+import { calcAvg } from "./functions.js"
+const idk = document.querySelector("#idk")
+const ik = document.querySelector("#ik")
+const learning = document.querySelector("#learning")
+
 const container = document.querySelector(".container")
 const pool = document.querySelector("#pool")
 const word = document.querySelector("#word")
 const translated = document.querySelector(".translated")
 const input = document.querySelector("input")
+
+
+let all_words;
+let learning_words;
+let current_word;
+
+
+// console.log( localStorage.getItem("words"));
+
+// document.addEventListener("")
+
+async function init(){
+    if(localStorage.getItem("words")?.length > 2){
+        all_words = JSON.parse( localStorage.getItem("words"))
+    }else{
+        all_words = await loadWordsFromDB();
+        localStorage.setItem("words", JSON.stringify(all_words))
+    }
+    if(all_words.length == 0){ 
+        return
+    }
+    learning_words = all_words.filter(word => word.counter > 0 && word.counter <= 7)
+    updateDisplay()
+    nextWord();
+    // console.log(all_words);
+    
+}
+
+init()
+
+function nextWord(){
+    learning_words = all_words.filter(word => word.counter > 0 && word.counter <= 7)
+    if(learning_words.length < 2) return
+    const rand = Math.floor( Math.random() * learning_words.length )
+    current_word = learning_words[rand]
+    word.textContent = current_word.word
+    translated.textContent = current_word.translated
+    
+}
 
 
 async function extractDistinctWords(files) {
@@ -20,13 +64,26 @@ async function extractDistinctWords(files) {
 }
 
 
+
+async function updateDisplay(){
+    pool.textContent = `pool : ${all_words.length} words`
+    const idk_num = all_words.filter(word => word.counter > 0 && word.counter < 7).length
+    const learned  = all_words.filter(word => word.counter == 0).length
+    const ik_num  = all_words.filter(word => word.counter == 0).length
+    idk.textContent = `idk : ${idk_num}`
+    ik.textContent = `Learned : ${learned}`
+    learning.textContent = `I Know : ${ik_num}`    
+    console.log(all_words);
+}
+
+
 async function loadWordsFromDB() {
     try{
-        const res = fetch("http://localhost:3000/getAllWords")
-        console.log(res);
-        
-    }catch(err){
-
+        const res = await fetch("http://localhost:3000/getAllWords")
+        const {wordsFromDB} = await res.json()
+        return wordsFromDB;
+    }catch(err){ 
+        console.log(err);
     }
 }
 
@@ -35,8 +92,9 @@ input.addEventListener("change", async function(e){
         const {files} = this
         const file_names = [...files].map(file => file.name).join("--<br>\n")
         const extractedDiscWords = await extractDistinctWords(files)
-        sendToInsertionCenter(extractedDiscWords, file_names)
+        await sendToInsertionCenter(extractedDiscWords, file_names)
         this.value = null
+        await init()
     }catch(err){
         console.log(err);
     }
@@ -87,18 +145,32 @@ function cleanStr(str){
 window.addEventListener("keydown", (e)=>{
     switch(e.key){
         case "ArrowUp":
-            console.log("up");
-            break;
+            // current_word.counter = 0
+            // learning_words = all_words.filter(word => word.counter > 0)
+            // nextWord()
+            // break;
+            
         case "ArrowDown":
-            flip()
             break;
+
         case "ArrowLeft":
-            flip()
+            current_word.counter--
+            nextWord()
             break;
+
         case "ArrowRight":
-            flip()
-            pickWord()
-            console.log("right");
+            if(current_word.counter == 7){                
+                current_word.counter = 0
+                nextWord()
+                break
+            }
+            current_word.counter--
+            nextWord()
+            // current_word.counter--
+            // if(current_word.counter == 0){
+            //     learning_words = all_words.filter(word => word.counter > 0)
+            // }
+            // nextWord()
             break;
         case " ":
             flip()
@@ -106,7 +178,8 @@ window.addEventListener("keydown", (e)=>{
         default: console.log("not the right key");
         
     }
-    // console.log(e.key);
+    updateDisplay()
+    console.log(all_words.map(word => word.counter));
     
 })
 
