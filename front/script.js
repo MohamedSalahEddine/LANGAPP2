@@ -1,4 +1,5 @@
 import { calcAvg } from "./functions.js"
+
 const idk = document.querySelector("#idk")
 const ik = document.querySelector("#ik")
 const learning = document.querySelector("#learning")
@@ -11,13 +12,9 @@ const input = document.querySelector("input")
 
 
 let all_words;
-let learning_words;
 let current_word;
+let current_word_index = 0;
 
-
-// console.log( localStorage.getItem("words"));
-
-// document.addEventListener("")
 
 async function init(){
     if(localStorage.getItem("words")?.length > 2){
@@ -29,24 +26,40 @@ async function init(){
     if(all_words.length == 0){ 
         return
     }
-    learning_words = all_words.filter(word => word.counter > 0 && word.counter <= 7)
+
     updateDisplay()
-    nextWord();
-    // console.log(all_words);
-    
+    nextWord()
 }
 
 init()
 
+// window.addEventListener("close", ()=>{
+    
+// })
+
+
 function nextWord(){
-    learning_words = all_words.filter(word => word.counter > 0 && word.counter <= 7)
-    if(learning_words.length < 2) return
-    const rand = Math.floor( Math.random() * learning_words.length )
-    current_word = learning_words[rand]
+    if(all_words.length  == current_word_index -1  && current_word.counter == 0) return
+    do{
+        current_word = all_words[current_word_index++ % all_words.length]
+    }while(current_word.counter == 0 )
+
     word.textContent = current_word.word
     translated.textContent = current_word.translated
-    
 }
+// index = 0
+// [2, 2, 2, 2]
+
+// function nextWord(){
+
+//     do{
+//         if(current_word?.counter == 0 && current_word_index  % all_words.length == all_words.length -1 ) return
+//         current_word = all_words[current_word_index++ % all_words.length]
+//     }while(current_word.counter == 0)
+    
+//     word.textContent = current_word.word
+//     translated.textContent = current_word.translated
+// }
 
 
 async function extractDistinctWords(files) {
@@ -73,7 +86,7 @@ async function updateDisplay(){
     idk.textContent = `idk : ${idk_num}`
     ik.textContent = `Learned : ${learned}`
     learning.textContent = `I Know : ${ik_num}`    
-    console.log(all_words);
+    // console.log(all_words);
 }
 
 
@@ -145,10 +158,6 @@ function cleanStr(str){
 window.addEventListener("keydown", (e)=>{
     switch(e.key){
         case "ArrowUp":
-            // current_word.counter = 0
-            // learning_words = all_words.filter(word => word.counter > 0)
-            // nextWord()
-            // break;
             
         case "ArrowDown":
             break;
@@ -166,11 +175,6 @@ window.addEventListener("keydown", (e)=>{
             }
             current_word.counter--
             nextWord()
-            // current_word.counter--
-            // if(current_word.counter == 0){
-            //     learning_words = all_words.filter(word => word.counter > 0)
-            // }
-            // nextWord()
             break;
         case " ":
             flip()

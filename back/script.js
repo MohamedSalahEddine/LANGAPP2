@@ -1,11 +1,9 @@
-import {translate} from "@vitalets/google-translate-api"
+// import {translate} from "@vitalets/google-translate-api"
+import { translate } from "./test.js"
 import {pool} from "./db.js"
 import express from "express"
 import cors from "cors";
 
-
-// const res = await translate("espejo")
-// console.log(res.text);
 
 
 const app = express()
@@ -39,14 +37,19 @@ app.get("/getAllWords", async (req, res)=>{
 
 // async function getAllWords()
 
-
 async function insertIntoDb(words, file_names){
     try{
         const sql = `INSERT INTO list (title) values (?)`;
         const [{insertId}] = await pool.execute(sql, [file_names])
 
-        const _2d_arr = words.map(word => [word, word.substring(0, word.length > 1 ? word.length-1 : 1), 7, insertId])
-
+        const _2d_arr = []
+        const translations = await translate(words)
+        // console.log(translations);
+        for(let i=0; i<words.length; i++){
+            _2d_arr.push([words[i], translations[i], 7, insertId])
+        }
+        console.log(_2d_arr);
+        
         await pool.query(
             "INSERT IGNORE INTO words (word, translated, counter, list_id) VALUES ?",
             [_2d_arr]
@@ -58,7 +61,6 @@ async function insertIntoDb(words, file_names){
     }catch(err){
         console.log(err);
     }
-    
 
 }
 
